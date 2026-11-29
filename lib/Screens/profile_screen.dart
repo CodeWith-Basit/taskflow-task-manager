@@ -1,5 +1,7 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:taskflow/Screens/login_screen.dart';
 import 'package:taskflow/theme/app_colors.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -28,7 +30,7 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 10),
             _buildSupportAppCard(),
             const SizedBox(height: 20),
-            _buildLogoutButton(),
+            _buildLogoutButton(context),
           ],
         ),
       ),
@@ -117,7 +119,9 @@ class ProfileScreen extends StatelessWidget {
           const SizedBox(height: 12),
           // User Name
           Text(
-            "Alex Morgan",
+            FirebaseAuth.instance.currentUser?.displayName?.isNotEmpty == true
+                ? FirebaseAuth.instance.currentUser!.displayName!
+                : "Alex Morgan",
             style: GoogleFonts.inter(
               fontSize: 20,
               fontWeight: FontWeight.w700,
@@ -127,7 +131,7 @@ class ProfileScreen extends StatelessWidget {
           const SizedBox(height: 4),
           // User Email
           Text(
-            "alex@example.com",
+            FirebaseAuth.instance.currentUser?.email ?? "alex@example.com",
             style: GoogleFonts.inter(
               fontSize: 13.5,
               fontWeight: FontWeight.w400,
@@ -450,7 +454,7 @@ class ProfileScreen extends StatelessWidget {
   }
 
   // --- Log Out Button ---
-  Widget _buildLogoutButton() {
+  Widget _buildLogoutButton(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
@@ -468,7 +472,14 @@ class ProfileScreen extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(18),
-          onTap: () {},
+          onTap: () async {
+            await FirebaseAuth.instance.signOut();
+            if (!context.mounted) return;
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(builder: (_) => const LoginScreen()),
+              (route) => false,
+            );
+          },
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: Row(

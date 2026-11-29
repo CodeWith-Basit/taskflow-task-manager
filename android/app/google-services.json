@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "648260826824",
+    "project_id": "taskflow-ec3cb",
+    "storage_bucket": "taskflow-ec3cb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:648260826824:android:e659e8a7d29ea6d9de97fd",
+        "android_client_info": {
+          "package_name": "com.example.taskflow"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCXfDrLeSrCgQPEe4DU0GyqwVgp0T-tJK0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
