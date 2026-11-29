@@ -50,10 +50,7 @@ class ProfileScreen extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           stops: [0.0, 0.45],
-          colors: [
-            Color(0xFFF7F5FF),
-            Colors.white,
-          ],
+          colors: [Color(0xFFF7F5FF), Colors.white],
         ),
         boxShadow: [
           BoxShadow(
@@ -73,10 +70,7 @@ class ProfileScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(3.5),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(
-                    color: AppColors.primary,
-                    width: 2.5,
-                  ),
+                  border: Border.all(color: AppColors.primary, width: 2.5),
                 ),
                 child: ClipOval(
                   child: Image.network(
@@ -121,7 +115,7 @@ class ProfileScreen extends StatelessWidget {
           Text(
             FirebaseAuth.instance.currentUser?.displayName?.isNotEmpty == true
                 ? FirebaseAuth.instance.currentUser!.displayName!
-                : "Alex Morgan",
+                : "User",
             style: GoogleFonts.inter(
               fontSize: 20,
               fontWeight: FontWeight.w700,
@@ -131,7 +125,7 @@ class ProfileScreen extends StatelessWidget {
           const SizedBox(height: 4),
           // User Email
           Text(
-            FirebaseAuth.instance.currentUser?.email ?? "alex@example.com",
+            FirebaseAuth.instance.currentUser?.email ?? "user@example.com",
             style: GoogleFonts.inter(
               fontSize: 13.5,
               fontWeight: FontWeight.w400,
@@ -383,11 +377,7 @@ class ProfileScreen extends StatelessWidget {
                   color: const Color(0xFFF1EEFF),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(
-                  icon,
-                  color: AppColors.primary,
-                  size: 20,
-                ),
+                child: Icon(icon, color: AppColors.primary, size: 20),
               ),
               const SizedBox(width: 14),
               Expanded(
