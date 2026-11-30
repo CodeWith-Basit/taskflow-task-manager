@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:taskflow/Screens/login_screen.dart';
+import 'package:taskflow/model/user_model.dart';
+import 'package:taskflow/services/user_service.dart';
 import 'package:taskflow/theme/app_colors.dart';
 import 'package:taskflow/widgets/bottom_navigation_bar.dart';
 
@@ -80,8 +82,24 @@ class _SignupScreenState extends State<SignupScreen> {
         password: _passwordController.text,
       );
       await credential.user?.updateDisplayName(_nameController.text.trim());
+      if (credential.user != null) {
+        final newUser = UserModel(
+          uid: credential.user!.uid,
+          name: _nameController.text.trim(),
+          email: _emailController.text.trim(),
+          createdAt: DateTime.now(),
+        );
+        await UserService().createUser(newUser);
+      }
       if (!mounted) return;
-      Navigator.of(context).pushReplacement(
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Account created successfully!'),
+          backgroundColor: AppColors.success,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      Navigator.of(context).pushAndRemoveUntil(
         PageRouteBuilder(
           pageBuilder: (context, animation, secondaryAnimation) =>
               const BottomNavigationBarWidget(),
@@ -96,12 +114,33 @@ class _SignupScreenState extends State<SignupScreen> {
           },
           transitionDuration: const Duration(milliseconds: 350),
         ),
+        (route) => false,
       );
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(e.message ?? 'Sign up failed. Please try again.'),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } on FirebaseException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.message ?? 'Database error: ${e.code}'),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Something went wrong: $e'),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
         ),
       );
     } finally {

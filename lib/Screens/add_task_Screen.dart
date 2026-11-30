@@ -1,20 +1,93 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:taskflow/model/task_model.dart';
+import 'package:taskflow/services/task_service.dart';
 import 'package:taskflow/theme/app_colors.dart';
 
 class AddTaskScreen extends StatefulWidget {
-  const AddTaskScreen({super.key});
+  final VoidCallback? onTaskCreated;
+
+  const AddTaskScreen({super.key, this.onTaskCreated});
 
   @override
   State<AddTaskScreen> createState() => _AddTaskScreenState();
 }
 
 class _AddTaskScreenState extends State<AddTaskScreen> {
+  final _titleController = TextEditingController();
+  final _descriptionController = TextEditingController();
   DateTime? selectedDate;
   TimeOfDay? selectedTime;
   String selectedPriority = 'High';
   String selectedCategory = 'Work';
+  bool _isSaving = false;
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _descriptionController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _handleCreateTask() async {
+    final title = _titleController.text.trim();
+    if (title.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter a task title'),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
+    setState(() => _isSaving = true);
+    try {
+      final newTask = Task(
+        taskName: title,
+        taskDescp: _descriptionController.text.trim(),
+        isComplete: false,
+        priority: selectedPriority,
+        category: selectedCategory,
+        dueDate: selectedDate,
+        dueTime: selectedTime?.format(context),
+      );
+
+      await TaskService().addTask(newTask);
+      if (!mounted) return;
+
+      _titleController.clear();
+      _descriptionController.clear();
+      setState(() {
+        selectedDate = null;
+        selectedTime = null;
+        selectedPriority = 'High';
+        selectedCategory = 'Work';
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Task created successfully!'),
+          backgroundColor: AppColors.success,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      widget.onTaskCreated?.call();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to create task: $e'),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -74,6 +147,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
             ),
             const SizedBox(height: 8),
             TextField(
+              controller: _titleController,
               onTapOutside: (event) =>
                   FocusManager.instance.primaryFocus?.unfocus(),
               style: const TextStyle(fontSize: 14),
@@ -121,6 +195,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
             ),
             const SizedBox(height: 8),
             TextField(
+              controller: _descriptionController,
               maxLines: 4,
               onTapOutside: (event) =>
                   FocusManager.instance.primaryFocus?.unfocus(),
@@ -232,12 +307,21 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
               margin: const EdgeInsets.only(top: 24),
               width: double.infinity,
               child: ElevatedButton.icon(
-                onPressed: () {},
-                icon: const Icon(
-                  Icons.add_task_outlined,
-                  color: Colors.white,
-                  size: 20,
-                ),
+                onPressed: _isSaving ? null : _handleCreateTask,
+                icon: _isSaving
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(
+                        Icons.add_task_outlined,
+                        color: Colors.white,
+                        size: 20,
+                      ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   padding: const EdgeInsets.symmetric(vertical: 15),
@@ -246,7 +330,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                   ),
                 ),
                 label: Text(
-                  "Create Task",
+                  _isSaving ? "Saving..." : "Create Task",
                   style: GoogleFonts.inter(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
