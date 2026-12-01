@@ -21,13 +21,18 @@ class _BottomNavigationBarWidgetState extends State<BottomNavigationBarWidget> {
   late int activeTab;
   late List<int> tabHistory;
 
-  static final List<Widget> _screens = [
-    const HomeScreen(),
-    const TaskScreen(),
-    const CalenderScreen(),
-    const ProfileScreen(),
-    AddTaskScreen(),
-  ];
+  List<Widget> get _screens => [
+        HomeScreen(
+          onCreateFirstTask: () => changeTab(4),
+          onSeeAllTasks: () => changeTab(1),
+        ),
+        const TaskScreen(),
+        const CalenderScreen(),
+        const ProfileScreen(),
+        AddTaskScreen(
+          onTaskCreated: () => changeTab(0),
+        ),
+      ];
 
   static const List<String> _screenTitles = [
     'TaskFlow',

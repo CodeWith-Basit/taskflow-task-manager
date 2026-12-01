@@ -2,10 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 class ProgressCard extends StatelessWidget {
-  const ProgressCard({super.key});
+  final int completedCount;
+  final int totalCount;
+
+  const ProgressCard({
+    super.key,
+    required this.completedCount,
+    required this.totalCount,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final double progress =
+        totalCount == 0 ? 0.0 : completedCount / totalCount;
+    final int percentage = (progress * 100).round();
+    final int leftCount = totalCount - completedCount;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -53,9 +65,9 @@ class ProgressCard extends StatelessWidget {
                   color: Colors.white.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Text(
-                  "38% Done",
-                  style: TextStyle(
+                child: Text(
+                  "$percentage% Done",
+                  style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
                     fontSize: 12,
@@ -65,16 +77,16 @@ class ProgressCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 20),
-          const Row(
+          Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '3 of 8 tasks completed',
-                style: TextStyle(color: Colors.white, fontSize: 14),
+                '$completedCount of $totalCount tasks completed',
+                style: const TextStyle(color: Colors.white, fontSize: 14),
               ),
               Text(
-                "5 Left",
-                style: TextStyle(
+                "$leftCount Left",
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
@@ -86,7 +98,7 @@ class ProgressCard extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(20),
             child: LinearProgressIndicator(
-              value: 3 / 8,
+              value: progress,
               minHeight: 12,
               backgroundColor: Colors.white.withValues(alpha: 0.25),
               valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),

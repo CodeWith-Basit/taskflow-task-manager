@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:taskflow/model/task_model.dart';
 import 'package:taskflow/services/task_service.dart';
 import 'package:taskflow/theme/app_colors.dart';
+import 'package:taskflow/widgets/task_created_dialog.dart';
 
 class AddTaskScreen extends StatefulWidget {
   final VoidCallback? onTaskCreated;
@@ -55,8 +56,20 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
         dueTime: selectedTime?.format(context),
       );
 
-      await TaskService().addTask(newTask);
+      final docId = await TaskService().addTask(newTask);
       if (!mounted) return;
+
+      final savedTask = Task(
+        id: docId,
+        taskName: newTask.taskName,
+        taskDescp: newTask.taskDescp,
+        isComplete: newTask.isComplete,
+        priority: newTask.priority,
+        category: newTask.category,
+        dueDate: newTask.dueDate,
+        dueTime: newTask.dueTime,
+        createdAt: DateTime.now(),
+      );
 
       _titleController.clear();
       _descriptionController.clear();
@@ -67,14 +80,11 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
         selectedCategory = 'Work';
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Task created successfully!'),
-          backgroundColor: AppColors.success,
-          behavior: SnackBarBehavior.floating,
-        ),
+      await TaskCreatedDialog.show(
+        context,
+        task: savedTask,
+        onAutoDismiss: widget.onTaskCreated,
       );
-      widget.onTaskCreated?.call();
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

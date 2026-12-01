@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:table_calendar/table_calendar.dart';
-import 'package:taskflow/data/dummy_task.dart';
+import 'package:taskflow/model/task_model.dart';
+import 'package:taskflow/services/task_service.dart';
 import 'package:taskflow/theme/app_colors.dart';
 import 'package:taskflow/widgets/task_card.dart';
 
@@ -16,12 +17,13 @@ class CalenderScreen extends StatefulWidget {
 class _CalenderScreenState extends State<CalenderScreen> {
   DateTime _focusedDay = DateTime.now();
   DateTime? _selectedDay = DateTime.now();
+  bool _showAll = false;
 
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 15, 16, 90),
+        padding: const EdgeInsets.fromLTRB(16, 15, 16, 95),
         child: Column(
           children: [
             Row(
@@ -33,7 +35,7 @@ class _CalenderScreenState extends State<CalenderScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "Calender",
+                        "Calendar",
                         style: GoogleFonts.inter(
                           fontSize: 24,
                           fontWeight: FontWeight.w700,
@@ -58,6 +60,7 @@ class _CalenderScreenState extends State<CalenderScreen> {
                     setState(() {
                       _focusedDay = DateTime.now();
                       _selectedDay = DateTime.now();
+                      _showAll = false;
                     });
                   },
                   icon: const FaIcon(
@@ -84,6 +87,7 @@ class _CalenderScreenState extends State<CalenderScreen> {
                 setState(() {
                   _selectedDay = selectedDay;
                   _focusedDay = focusedDay;
+                  _showAll = false;
                 });
               },
             ),
@@ -92,7 +96,9 @@ class _CalenderScreenState extends State<CalenderScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  "Tasks for ${_selectedDay != null ? "${_selectedDay!.day}/${_selectedDay!.month}/${_selectedDay!.year}" : "Selected Day"}",
+                  _showAll
+                      ? "All Tasks"
+                      : "Tasks for ${_selectedDay != null ? "${_selectedDay!.day}/${_selectedDay!.month}/${_selectedDay!.year}" : "Selected Day"}",
                   style: GoogleFonts.inter(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
@@ -100,9 +106,9 @@ class _CalenderScreenState extends State<CalenderScreen> {
                   ),
                 ),
                 TextButton(
-                  onPressed: () {},
+                  onPressed: () => setState(() => _showAll = !_showAll),
                   child: Text(
-                    "View All",
+                    _showAll ? "Selected Day" : "View All",
                     style: GoogleFonts.inter(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -113,13 +119,47 @@ class _CalenderScreenState extends State<CalenderScreen> {
               ],
             ),
             const SizedBox(height: 4),
-            ListView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: dummyTasks.length > 5 ? 5 : dummyTasks.length,
-              itemBuilder: (context, index) {
-                final task = dummyTasks[index];
-                return TaskCard(task: task);
+            StreamBuilder<List<Task>>(
+              stream: TaskService().streamTasks(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 24),
+                    child: CircularProgressIndicator(color: AppColors.primary),
+                  );
+                }
+
+                final allTasks = snapshot.data ?? [];
+                final displayedTasks = _showAll || _selectedDay == null
+                    ? allTasks
+                    : allTasks.where((task) {
+                        if (task.dueDate == null) return false;
+                        return isSameDay(task.dueDate, _selectedDay);
+                      }).toList();
+
+                if (displayedTasks.isEmpty) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 28),
+                    child: Text(
+                      _showAll
+                          ? "No tasks created yet."
+                          : "No tasks scheduled for this day.",
+                      style: GoogleFonts.inter(
+                        fontSize: 14,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  );
+                }
+
+                return ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: displayedTasks.length,
+                  itemBuilder: (context, index) {
+                    return TaskCard(task: displayedTasks[index]);
+                  },
+                );
               },
             ),
           ],

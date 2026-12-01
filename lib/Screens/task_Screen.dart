@@ -1,12 +1,59 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:taskflow/data/dummy_task.dart';
+import 'package:taskflow/model/task_model.dart';
+import 'package:taskflow/services/task_service.dart';
 import 'package:taskflow/theme/app_colors.dart';
 import 'package:taskflow/widgets/task_card.dart';
 
-class TaskScreen extends StatelessWidget {
+class TaskScreen extends StatefulWidget {
   const TaskScreen({super.key});
+
+  @override
+  State<TaskScreen> createState() => _TaskScreenState();
+}
+
+class _TaskScreenState extends State<TaskScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+  String _selectedFilter = 'All';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  List<Task> _filterTasks(List<Task> tasks) {
+    final now = DateTime.now();
+    return tasks.where((task) {
+      // Search filter
+      if (_searchQuery.isNotEmpty) {
+        final q = _searchQuery.toLowerCase();
+        final matchesName = task.taskName.toLowerCase().contains(q);
+        final matchesDesc = task.taskDescp.toLowerCase().contains(q);
+        if (!matchesName && !matchesDesc) return false;
+      }
+
+      // Category tab filter
+      switch (_selectedFilter) {
+        case 'Todays':
+          if (task.dueDate == null) return false;
+          return task.dueDate!.year == now.year &&
+              task.dueDate!.month == now.month &&
+              task.dueDate!.day == now.day;
+        case 'Upcoming':
+          if (task.dueDate == null) return false;
+          final todayStart = DateTime(now.year, now.month, now.day);
+          return task.dueDate!.isAfter(todayStart) && !task.isComplete;
+        case 'Complete':
+          return task.isComplete;
+        case 'All':
+        default:
+          return true;
+      }
+    }).toList();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -60,6 +107,8 @@ class TaskScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           TextField(
+            controller: _searchController,
+            onChanged: (value) => setState(() => _searchQuery = value.trim()),
             onTapOutside: (event) =>
                 FocusManager.instance.primaryFocus?.unfocus(),
             style: const TextStyle(fontSize: 14),
@@ -97,15 +146,62 @@ class TaskScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          const TaskCategories(),
+          TaskCategories(
+            selectedFilter: _selectedFilter,
+            onSelect: (filter) => setState(() => _selectedFilter = filter),
+          ),
           const SizedBox(height: 16),
           Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.only(bottom: 85),
-              itemCount: dummyTasks.length,
-              itemBuilder: (context, index) {
-                final task = dummyTasks[index];
-                return TaskCard(task: task);
+            child: StreamBuilder<List<Task>>(
+              stream: TaskService().streamTasks(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(
+                    child: CircularProgressIndicator(color: AppColors.primary),
+                  );
+                }
+
+                final filteredTasks = _filterTasks(snapshot.data ?? []);
+
+                if (filteredTasks.isEmpty) {
+                  return Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.task_alt_rounded,
+                          size: 48,
+                          color: AppColors.primary.withValues(alpha: 0.35),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          'No tasks found',
+                          style: GoogleFonts.inter(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Tap the + button below to create a new task.',
+                          style: GoogleFonts.inter(
+                            fontSize: 13,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
+                return ListView.builder(
+                  padding: const EdgeInsets.only(bottom: 85),
+                  itemCount: filteredTasks.length,
+                  itemBuilder: (context, index) {
+                    return TaskCard(task: filteredTasks[index]);
+                  },
+                );
               },
             ),
           ),
@@ -116,41 +212,48 @@ class TaskScreen extends StatelessWidget {
 }
 
 class TaskCategories extends StatelessWidget {
-  const TaskCategories({super.key});
+  final String selectedFilter;
+  final ValueChanged<String> onSelect;
+
+  const TaskCategories({
+    super.key,
+    required this.selectedFilter,
+    required this.onSelect,
+  });
+
+  static const List<String> _filters = ['All', 'Todays', 'Upcoming', 'Complete'];
 
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
-        children: [
-          _categoryItem('All', true),
-          _categoryItem("Todays", false),
-          _categoryItem('Upcoming', false),
-          _categoryItem('Complete', false),
-        ],
-      ),
-    );
-  }
-
-  Widget _categoryItem(String title, bool isSelected) {
-    return Container(
-      margin: const EdgeInsets.only(right: 10),
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-      decoration: BoxDecoration(
-        color: isSelected ? AppColors.primary : AppColors.surface,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: isSelected ? AppColors.primary : AppColors.border,
-        ),
-      ),
-      child: Text(
-        title,
-        style: TextStyle(
-          fontSize: 13,
-          color: isSelected ? Colors.white : AppColors.textSecondary,
-          fontWeight: FontWeight.w600,
-        ),
+        children: _filters.map((filter) {
+          final isSelected = selectedFilter == filter;
+          return GestureDetector(
+            onTap: () => onSelect(filter),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              margin: const EdgeInsets.only(right: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+              decoration: BoxDecoration(
+                color: isSelected ? AppColors.primary : AppColors.surface,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: isSelected ? AppColors.primary : AppColors.border,
+                ),
+              ),
+              child: Text(
+                filter,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: isSelected ? Colors.white : AppColors.textSecondary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          );
+        }).toList(),
       ),
     );
   }

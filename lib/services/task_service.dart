@@ -12,13 +12,14 @@ class TaskService {
     return _firestore.collection('users').doc(uid).collection('tasks');
   }
 
-  /// Adds a new task under `users/{uid}/tasks`
-  Future<void> addTask(Task task) async {
+  /// Adds a new task under `users/{uid}/tasks` and returns the created document ID
+  Future<String> addTask(Task task) async {
     final collection = _userTasksCollection();
     if (collection == null) {
       throw Exception('User must be logged in to create a task.');
     }
-    await collection.add(task.toMap());
+    final docRef = await collection.add(task.toMap());
+    return docRef.id;
   }
 
   /// Streams all tasks for the currently logged-in user in real time
@@ -42,6 +43,25 @@ class TaskService {
     final collection = _userTasksCollection();
     if (collection == null) return;
     await collection.doc(taskId).update({'isComplete': isComplete});
+  }
+
+  /// Updates an existing task document in `users/{uid}/tasks/{taskId}`
+  Future<void> updateTask(Task task) async {
+    final collection = _userTasksCollection();
+    if (collection == null) {
+      throw Exception('User must be logged in to update a task.');
+    }
+    if (task.id.isEmpty) {
+      throw Exception('Task ID is missing.');
+    }
+    await collection.doc(task.id).update({
+      'taskName': task.taskName,
+      'taskDescp': task.taskDescp,
+      'priority': task.priority,
+      'category': task.category,
+      'dueDate': task.dueDate != null ? Timestamp.fromDate(task.dueDate!) : null,
+      'dueTime': task.dueTime,
+    });
   }
 
   /// Deletes a task by ID

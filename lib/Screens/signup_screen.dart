@@ -89,7 +89,9 @@ class _SignupScreenState extends State<SignupScreen> {
           email: _emailController.text.trim(),
           createdAt: DateTime.now(),
         );
-        await UserService().createUser(newUser);
+        await UserService()
+            .createUser(newUser)
+            .timeout(const Duration(seconds: 8));
       }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
