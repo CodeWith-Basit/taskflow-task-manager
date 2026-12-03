@@ -1,101 +1,59 @@
-<div align="center">
+# TaskFlow — Smart Task Manager App
 
-<img src="assets/images/taskflow_logo.jpg" alt="TaskFlow Logo" width="110" style="border-radius: 24px;" />
-
-# ✨ TaskFlow — Modern Productivity & Task Manager
-
-**Organize your day, effortlessly.**  
-A sleek, lavender-clean Flutter productivity app engineered with **100% pure-Flutter custom animations**, fluid 3D onboarding, validated authentication flows, and a polished daily workflow experience.
-
-[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://flutter.dev/)
-[![Dart](https://img.shields.io/badge/Dart-3.12+-0175C2?style=for-the-badge&logo=dart&logoColor=white)](https://dart.dev/)
-[![UI](https://img.shields.io/badge/Design-Lavender%20Clean-7C5CFC?style=for-the-badge)](lib/theme/app_colors.dart)
-[![Animations](https://img.shields.io/badge/Animations-Pure%20Flutter-6244E8?style=for-the-badge)](lib/Screens/splash_screen.dart)
-
-</div>
+**TaskFlow** is a modern, clean, and real-time task management mobile application built with **Flutter** and **Firebase**. It helps you organize daily tasks, track completion progress, filter by priority and category, schedule due dates on an interactive calendar, and celebrate every finished task.
 
 ---
 
-## 🚀 Why TaskFlow Stands Out
+## 🎬 Product Showcase Video
 
-TaskFlow isn't just another to-do list—it's crafted end-to-end with attention to motion design, visual hierarchy, and frictionless UX:
+[![TaskFlow Product Showcase](brag-output/brag.jpg)](https://github.com/CodeWith-Basit/taskflow-task-manager/blob/main/brag-output/brag.mp4)
 
-| Experience | Highlights |
-| :--- | :--- |
-| 🎬 **Custom Animated Splash** | Zero external animation libraries. Built with a single `AnimationController`, staggered `Interval` curves, pulsing radial glow, `CustomPainter` checkmark stroke (`PathMetrics`), and a 400ms `FadeTransition` route. |
-| 🧭 **3-Step 3D Onboarding** | Swipeable `PageView` featuring framed 3D illustrations (`onboard-1/2/3.png`), animated pill indicators, feature highlight chips, floating streak badge, and instant **Skip** navigation. |
-| 🔐 **Login & Sign Up Flows** | Theme-matched authentication with required-field validation, email regex checks, password visibility toggles, **live 4-bar password strength meter**, Terms & Privacy agreement, Face ID quick-login button, and Google/Apple social actions. |
-| 📊 **Home Dashboard** | Personalized greeting, daily streak counter, gradient **Daily Progress Card**, summary stat cards (*All*, *Pending*, *Completed*), and Today's Tasks overview. |
-| ✅ **Smart Task Management** | Search bar with auto-dismiss keyboard, category filter chips (*All*, *Today*, *Upcoming*, *Complete*), priority badges, and an intuitive **Add Task** screen with date/time pickers and animated selectors. |
-| 📅 **Interactive Calendar** | Monthly schedule powered by `table_calendar` with quick **Today** jump and daily agenda list. |
-| 👤 **Pro Profile Hub** | Lavender-gradient profile header, verified **Pro Achiever** badge, completion/streak/on-time stats, grouped settings cards, and a styled **Log Out** action. |
+> Click the preview above or open [`brag-output/brag.mp4`](brag-output/brag.mp4) to watch the full 20-second TaskFlow launch showcase video.
 
 ---
 
-## 🗺️ App Flow
+## 📱 App Screens
 
-```text
-SplashScreen (2.15s staggered animation)
-   └──► OnboardingScreen (3-step 3D walkthrough)
-           └──► LoginScreen ◄──► SignupScreen (validated forms + live password meter)
-                   └──► BottomNavigationBarWidget
-                           ├── HomeScreen
-                           ├── TaskScreen
-                           ├── AddTaskScreen (Center Notched FAB)
-                           ├── CalenderScreen
-                           └── ProfileScreen
-```
+| Screen | File | Description |
+| :--- | :--- | :--- |
+| **Animated Splash Screen** | `lib/Screens/splash_screen.dart` | Branded logo reveal with smooth fade, scale, glow pulse, and auto-auth routing |
+| **Onboarding** | `lib/Screens/onboarding_screen.dart` | Clean introductory flow for first-time users |
+| **Sign In & Sign Up** | `lib/Screens/login_screen.dart`, `signup_screen.dart` | Firebase Auth email/password login & registration with Welcome Back popup (5s auto-timer) |
+| **Home Dashboard** | `lib/Screens/home_screen.dart` | Dynamic greeting, live Daily Progress Card, task summary counters, today's tasks, and first-time Empty State |
+| **My Tasks & Search** | `lib/Screens/task_Screen.dart` | Real-time Firestore task list, instant search, quick category tabs, interactive checkboxes, and Lottie confetti celebration |
+| **Filter Tasks** | `lib/Screens/filter_tasks_screen.dart` | Multi-filter screen by Status, Priority, Category, Due Date, and Sort Order with live matching count |
+| **Add Task** | `lib/Screens/add_task_Screen.dart` | Create tasks with title, description, Due Date/Time pickers, Priority Level, Category, and *"Added to Your Flow 🚀"* confirmation dialog |
+| **Task Details** | `lib/Screens/task_detail_screen.dart` | Full task overview, metadata grid, one-tap completion with celebration overlay, and inline delete confirmation |
+| **Edit Task** | `lib/Screens/edit_task_screen.dart` | Update task title, notes, schedule, priority, and category in Firestore with *"Changes Saved!"* confirmation popup |
+| **Calendar** | `lib/Screens/calender_Screen.dart` | Monthly `table_calendar` with purple dot indicators on scheduled task dates and daily task view |
+| **Profile & Settings** | `lib/Screens/profile_screen.dart` | User profile header, productivity stats, preferences, and custom Cloud Active logout confirmation popup |
 
 ---
 
-## 📁 Project Structure
+## ✨ Key Features
 
-```text
-lib/
-├── main.dart                         # App entrypoint (launches SplashScreen)
-├── data/
-│   └── dummy_task.dart               # Sample task list data
-├── model/
-│   └── task_model.dart               # Task data model
-├── theme/
-│   └── app_colors.dart               # Lavender Clean color system
-├── Screens/
-│   ├── splash_screen.dart            # Pure-Flutter staggered animated splash
-│   ├── onboarding_screen.dart        # 3-step 3D onboarding walkthrough
-│   ├── login_screen.dart             # Sign In screen with form validation
-│   ├── signup_screen.dart            # Create Account with live password strength meter
-│   ├── home_screen.dart              # Productivity dashboard
-│   ├── task_Screen.dart              # Searchable & filterable task list
-│   ├── add_task_Screen.dart          # Task creation with date/time & priority pickers
-│   ├── calender_Screen.dart          # Interactive monthly calendar view
-│   └── profile_screen.dart           # Profile stats, preferences & support hub
-└── widgets/
-    ├── bottom_navigation_bar.dart    # Notched BottomAppBar + center FAB + tab history
-    ├── custom_app_bar.dart           # Branded app bar with subtitle, search & avatar
-    ├── progress_card.dart
-    ├── section_header.dart
-    ├── task_card.dart
-    └── task_summary_card.dart
-```
+- **Firebase Authentication & Per-User Cloud Firestore:** Every user's profile (`users/{uid}`) and tasks (`users/{uid}/tasks/{taskId}`) sync in real time with per-user Firestore Security Rules.
+- **Instant Completion Celebrations:** Checking off a task triggers a non-blocking Lottie confetti animation and a sliding **Task Completed! 🎉** card with instant **Undo**.
+- **Smart Multi-Filter & Sorting:** Filter tasks by status, priority, category, or due date (`Today`, `Tomorrow`, `This Week`, `Overdue`) and sort by earliest due date, recent, or priority.
+- **Custom Notched Bottom Navigation:** Center-docked Floating Action Button (`+`) with `CircularNotchedRectangle`, dynamic `CustomAppBar`, and back-button tab history (`PopScope`).
 
 ---
 
 ## 🛠️ Tech Stack & Packages
 
 - **Framework:** [Flutter](https://flutter.dev/) (Dart `^3.12.2`)
-- **Typography:** [`google_fonts`](https://pub.dev/packages/google_fonts) (`Inter`)
-- **Icons:** [`font_awesome_flutter`](https://pub.dev/packages/font_awesome_flutter) & Material Rounded Icons
+- **Backend:** [`firebase_core`](https://pub.dev/packages/firebase_core), [`firebase_auth`](https://pub.dev/packages/firebase_auth), [`cloud_firestore`](https://pub.dev/packages/cloud_firestore)
+- **UI & Animations:** [`google_fonts`](https://pub.dev/packages/google_fonts) (`Inter`), [`font_awesome_flutter`](https://pub.dev/packages/font_awesome_flutter), [`lottie`](https://pub.dev/packages/lottie)
 - **Calendar & Formatting:** [`table_calendar`](https://pub.dev/packages/table_calendar), [`intl`](https://pub.dev/packages/intl)
-- **Motion:** 100% Native Flutter (`AnimationController`, `Tween`, `CurvedAnimation`, `CustomPainter`, `PageRouteBuilder`)
 
 ---
 
-## ⚡ Getting Started
+## 🚀 Getting Started
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/CodeWith-Basit/TaskFlow_App.git
-   cd TaskFlow_App
+   git clone https://github.com/CodeWith-Basit/taskflow-task-manager.git
+   cd taskflow-task-manager
    ```
 
 2. **Install dependencies:**
@@ -110,6 +68,6 @@ lib/
 
 ---
 
-<div align="center">
-  <sub>Built with 💜 using Flutter</sub>
-</div>
+## 👨‍💻 Author
+
+**Abdul Basit** ([@CodeWith-Basit](https://github.com/CodeWith-Basit))

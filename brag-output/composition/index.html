@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow — Product Showcase</title>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #F6F4FE;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #1A1A2E;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #root {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(135deg, #F6F4FE 0%, #FFFFFF 52%, #EFEBFB 100%);
+    }
+
+    /* Ambient Studio Orbs */
+    .orb {
+      position: absolute;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .orb-1 {
+      width: 780px;
+      height: 780px;
+      top: -220px;
+      right: -140px;
+      background: radial-gradient(circle, rgba(124, 92, 252, 0.16) 0%, rgba(124, 92, 252, 0) 70%);
+    }
+
+    .orb-2 {
+      width: 680px;
+      height: 680px;
+      bottom: -240px;
+      left: -140px;
+      background: radial-gradient(circle, rgba(98, 68, 232, 0.14) 0%, rgba(98, 68, 232, 0) 70%);
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 120px;
+    }
+
+    /* Scene 1: Hero Hook */
+    .hero-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      max-width: 1180px;
+    }
+
+    .logo-card {
+      width: 156px;
+      height: 156px;
+      border-radius: 38px;
+      background: #FFFFFF;
+      padding: 16px;
+      box-shadow: 0 28px 70px rgba(98, 68, 232, 0.22);
+      border: 2px solid rgba(124, 92, 252, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 36px;
+    }
+
+    .logo-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 24px;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 24px;
+      border-radius: 999px;
+      background: #5B3CE0;
+      color: #FFFFFF;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      margin-bottom: 28px;
+    }
+
+    .hero-title {
+      font-size: 92px;
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -2.5px;
+      color: #1A1A2E;
+      margin-bottom: 24px;
+    }
+
+    .hero-title span {
+      color: #5B3CE0;
+    }
+
+    .hero-sub {
+      font-size: 32px;
+      font-weight: 500;
+      color: #4A4A68;
+      line-height: 1.4;
+      max-width: 860px;
+    }
+
+    /* Split Showcase Layout */
+    .split-layout {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 70px 140px;
+      gap: 90px;
+    }
+
+    .split-layout.reverse {
+      flex-direction: row-reverse;
+    }
+
+    .copy-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      max-width: 780px;
+    }
+
+    .kicker {
+      display: inline-block;
+      padding: 8px 20px;
+      border-radius: 999px;
+      background: #EAE4FF;
+      color: #4A2BC2;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    .section-title {
+      font-size: 72px;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -1.8px;
+      color: #1A1A2E;
+      margin-bottom: 24px;
+    }
+
+    .section-desc {
+      font-size: 28px;
+      font-weight: 500;
+      line-height: 1.45;
+      color: #4A4A68;
+      margin-bottom: 36px;
+    }
+
+    .feature-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .feature-pill {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 26px;
+      border-radius: 20px;
+      background: #FFFFFF;
+      border: 1.5px solid #E5E0F8;
+      box-shadow: 0 12px 30px rgba(98, 68, 232, 0.08);
+      font-size: 24px;
+      font-weight: 700;
+      color: #1A1A2E;
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: #5B3CE0;
+      flex-shrink: 0;
+    }
+
+    .dot.green {
+      background: #10B981;
+    }
+
+    .dot.red {
+      background: #DC2626;
+    }
+
+    /* Static Phone Frame Layer (Videos sit directly as timed clips, no timed ancestor) */
+    .phone-stage {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .phone-slot {
+      position: absolute;
+      top: 90px;
+      width: 416px;
+      height: 900px;
+      border-radius: 52px;
+      background: #161624;
+      padding: 14px;
+      box-shadow: 0 40px 90px rgba(26, 26, 46, 0.28), 0 0 0 2px rgba(124, 92, 252, 0.25);
+    }
+
+    .phone-slot-right {
+      right: 160px;
+    }
+
+    .phone-slot-left {
+      left: 160px;
+    }
+
+    .phone-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 40px;
+      overflow: hidden;
+      background: #FFFFFF;
+    }
+
+    .phone-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Outro Scene */
+    .outro-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .outro-title {
+      font-size: 88px;
+      font-weight: 800;
+      letter-spacing: -2px;
+      color: #1A1A2E;
+      margin-bottom: 16px;
+    }
+
+    .outro-tagline {
+      font-size: 34px;
+      font-weight: 600;
+      color: #5B3CE0;
+      margin-bottom: 34px;
+    }
+
+    .outro-badge {
+      padding: 14px 32px;
+      border-radius: 999px;
+      background: #1A1A2E;
+      color: #FFFFFF;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="taskflow-showcase"
+    data-width="1920"
+    data-height="1080"
+    data-fps="30"
+    data-duration="20"
+  >
+    <!-- Ambient Background -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <!-- Audio Layer -->
+    <audio id="bgm" src="assets/music/bgm.mp3" data-start="0" data-duration="20" data-volume="0.32" data-track-index="1"></audio>
+    <audio id="sfx-slide-1" src="assets/sfx/slide.ogg" data-start="3.5" data-duration="0.8" data-volume="0.55" data-track-index="2"></audio>
+    <audio id="sfx-switch-1" src="assets/sfx/switch.ogg" data-start="8.5" data-duration="0.6" data-volume="0.55" data-track-index="2"></audio>
+    <audio id="sfx-slide-2" src="assets/sfx/slide.ogg" data-start="13.5" data-duration="0.8" data-volume="0.55" data-track-index="2"></audio>
+    <audio id="sfx-pop-end" src="assets/sfx/pop.ogg" data-start="17.1" data-duration="0.6" data-volume="0.6" data-track-index="2"></audio>
+
+    <!-- SCENE 1: Hook & Brand Reveal (0.0s - 3.5s) -->
+    <div class="clip scene" data-start="0" data-duration="3.5" data-track-index="0">
+      <div class="hero-inner" id="s1-wrap">
+        <div class="logo-card" id="s1-logo">
+          <img src="assets/images/taskflow_logo.jpg" alt="TaskFlow Logo" />
+        </div>
+        <div class="pill-badge" id="s1-pill">Flutter + Firebase Task Manager</div>
+        <h1 class="hero-title" id="s1-title">Organize your day, <span>effortlessly.</span></h1>
+        <p class="hero-sub" id="s1-sub">Meet TaskFlow — real-time cloud tasks, smart filters, and daily momentum.</p>
+      </div>
+    </div>
+
+    <!-- SCENE 2: Dashboard & Live Sync Copy (3.5s - 8.5s) -->
+    <div class="clip split-layout" data-start="3.5" data-duration="5.0" data-track-index="0">
+      <div class="copy-col" id="s2-copy">
+        <div class="kicker" id="s2-kicker">Live Cloud Dashboard</div>
+        <h2 class="section-title" id="s2-title">Your Tasks, Synced in Real Time</h2>
+        <p class="section-desc" id="s2-desc">Track daily progress, streaks, and priorities backed by Cloud Firestore.</p>
+        <div class="feature-list">
+          <div class="feature-pill" id="s2-f1"><span class="dot"></span>Daily Progress Card &amp; Live Counts</div>
+          <div class="feature-pill" id="s2-f2"><span class="dot red"></span>High, Medium &amp; Low Priority Tags</div>
+          <div class="feature-pill" id="s2-f3"><span class="dot green"></span>Instant Per-User Cloud Sync</div>
+        </div>
+      </div>
+      <div style="width: 440px;"></div>
+    </div>
+
+    <!-- SCENE 3: Smart Filters & Task Details Copy (8.5s - 13.5s) -->
+    <div class="clip split-layout reverse" data-start="8.5" data-duration="5.0" data-track-index="0">
+      <div class="copy-col" id="s3-copy">
+        <div class="kicker" id="s3-kicker">Smart Search &amp; Filters</div>
+        <h2 class="section-title" id="s3-title">Find What Matters Fast</h2>
+        <p class="section-desc" id="s3-desc">Filter by status, priority, category, or due date — and edit any task in one tap.</p>
+        <div class="feature-list">
+          <div class="feature-pill" id="s3-f1"><span class="dot"></span>Real-Time Search &amp; Multi-Filter</div>
+          <div class="feature-pill" id="s3-f2"><span class="dot red"></span>Full Task Detail &amp; Quick Edit</div>
+          <div class="feature-pill" id="s3-f3"><span class="dot green"></span>One-Tap Priority &amp; Due Time</div>
+        </div>
+      </div>
+      <div style="width: 440px;"></div>
+    </div>
+
+    <!-- SCENE 4: Calendar & Celebrations Copy (13.5s - 17.0s) -->
+    <div class="clip split-layout" data-start="13.5" data-duration="3.5" data-track-index="0">
+      <div class="copy-col" id="s4-copy">
+        <div class="kicker" id="s4-kicker">Calendar &amp; Momentum</div>
+        <h2 class="section-title" id="s4-title">Schedule. Complete. Celebrate.</h2>
+        <p class="section-desc" id="s4-desc">Spot scheduled dates at a glance and celebrate every finished task.</p>
+        <div class="feature-list">
+          <div class="feature-pill" id="s4-f1"><span class="dot"></span>Calendar Date Highlights</div>
+          <div class="feature-pill" id="s4-f2"><span class="dot green"></span>Confetti Celebration &amp; Instant Undo</div>
+        </div>
+      </div>
+      <div style="width: 440px;"></div>
+    </div>
+
+    <!-- PHONE VIDEO LAYER (Untimed wrapper so <video data-start> is never nested in a timed element) -->
+    <div class="phone-stage">
+      <div class="phone-slot phone-slot-right" id="phone-right" style="opacity: 0;">
+        <div class="phone-screen">
+          <video
+            id="vid-clip1"
+            class="clip phone-video"
+            src="assets/video/clip1.mp4"
+            data-start="3.5"
+            data-duration="5.0"
+            data-track-index="3"
+            muted
+            playsinline
+          ></video>
+          <video
+            id="vid-clip3"
+            class="clip phone-video"
+            src="assets/video/clip3.mp4"
+            data-start="13.5"
+            data-duration="3.5"
+            data-track-index="3"
+            muted
+            playsinline
+          ></video>
+        </div>
+      </div>
+
+      <div class="phone-slot phone-slot-left" id="phone-left" style="opacity: 0;">
+        <div class="phone-screen">
+          <video
+            id="vid-clip2"
+            class="clip phone-video"
+            src="assets/video/clip2.mp4"
+            data-start="8.5"
+            data-duration="5.0"
+            data-track-index="4"
+            muted
+            playsinline
+          ></video>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENE 5: Outro & Brand Landing (17.0s - 20.0s) -->
+    <div class="clip scene" data-start="17.0" data-duration="3.0" data-track-index="0">
+      <div class="outro-inner" id="s5-wrap">
+        <div class="logo-card" id="s5-logo">
+          <img src="assets/images/taskflow_logo.jpg" alt="TaskFlow Logo" />
+        </div>
+        <h2 class="outro-title" id="s5-title">TaskFlow</h2>
+        <p class="outro-tagline" id="s5-tag">Organize your day, effortlessly.</p>
+        <div class="outro-badge" id="s5-badge">Built with Flutter &amp; Firebase</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // Scene 1: 0.0s - 3.5s
+    tl.fromTo("#s1-logo", { opacity: 0, scale: 0.8, y: 24 }, { opacity: 1, scale: 1, y: 0, duration: 0.65, ease: "back.out(1.4)" }, 0.1);
+    tl.fromTo("#s1-pill", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.45);
+    tl.fromTo("#s1-title", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, 0.65);
+    tl.fromTo("#s1-sub", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.95);
+    tl.to("#s1-wrap", { opacity: 0, y: -20, duration: 0.35, ease: "power2.in" }, 3.15);
+
+    // Scene 2: 3.5s - 8.5s (Phone Right)
+    tl.fromTo("#phone-right", { opacity: 0, y: 60, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.65, ease: "power3.out" }, 3.55);
+    tl.fromTo("#s2-kicker", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 3.65);
+    tl.fromTo("#s2-title", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 3.85);
+    tl.fromTo("#s2-desc", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 4.1);
+    tl.fromTo("#s2-f1", { opacity: 0, x: -28 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 4.5);
+    tl.fromTo("#s2-f2", { opacity: 0, x: -28 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 5.0);
+    tl.fromTo("#s2-f3", { opacity: 0, x: -28 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 5.5);
+    tl.to("#s2-copy", { opacity: 0, duration: 0.3, ease: "power2.in" }, 8.15);
+    tl.to("#phone-right", { opacity: 0, scale: 0.95, duration: 0.3, ease: "power2.in" }, 8.15);
+
+    // Scene 3: 8.5s - 13.5s (Phone Left)
+    tl.fromTo("#phone-left", { opacity: 0, y: 60, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.65, ease: "power3.out" }, 8.55);
+    tl.fromTo("#s3-kicker", { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 8.65);
+    tl.fromTo("#s3-title", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 8.85);
+    tl.fromTo("#s3-desc", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 9.1);
+    tl.fromTo("#s3-f1", { opacity: 0, x: 28 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 9.5);
+    tl.fromTo("#s3-f2", { opacity: 0, x: 28 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 10.0);
+    tl.fromTo("#s3-f3", { opacity: 0, x: 28 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 10.5);
+    tl.to("#s3-copy", { opacity: 0, duration: 0.3, ease: "power2.in" }, 13.15);
+    tl.to("#phone-left", { opacity: 0, scale: 0.95, duration: 0.3, ease: "power2.in" }, 13.15);
+
+    // Scene 4: 13.5s - 17.0s (Phone Right again)
+    tl.fromTo("#phone-right", { opacity: 0, y: 50, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "power3.out" }, 13.55);
+    tl.fromTo("#s4-kicker", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 13.65);
+    tl.fromTo("#s4-title", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 13.85);
+    tl.fromTo("#s4-desc", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 14.1);
+    tl.fromTo("#s4-f1", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 14.45);
+    tl.fromTo("#s4-f2", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 14.95);
+    tl.to("#s4-copy", { opacity: 0, duration: 0.3, ease: "power2.in" }, 16.65);
+    tl.to("#phone-right", { opacity: 0, scale: 0.95, duration: 0.3, ease: "power2.in" }, 16.65);
+
+    // Scene 5: 17.0s - 20.0s (Outro)
+    tl.fromTo("#s5-logo", { opacity: 0, scale: 0.82, y: 24 }, { opacity: 1, scale: 1, y: 0, duration: 0.6, ease: "back.out(1.5)" }, 17.05);
+    tl.fromTo("#s5-title", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 17.35);
+    tl.fromTo("#s5-tag", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 17.55);
+    tl.fromTo("#s5-badge", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 17.8);
+
+    // Ensure timeline spans full 20s
+    tl.to({}, { duration: 0.01 }, 19.99);
+
+    window.__timelines["taskflow-showcase"] = tl;
+  </script>
+</body>
+</html>

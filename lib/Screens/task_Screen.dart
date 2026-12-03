@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:taskflow/Screens/filter_tasks_screen.dart';
 import 'package:taskflow/model/task_model.dart';
 import 'package:taskflow/services/task_service.dart';
 import 'package:taskflow/theme/app_colors.dart';
@@ -17,6 +18,8 @@ class _TaskScreenState extends State<TaskScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
   String _selectedFilter = 'All';
+  TaskFilterOptions _filterOptions = const TaskFilterOptions();
+  List<Task> _latestTasks = [];
 
   @override
   void dispose() {
@@ -24,9 +27,26 @@ class _TaskScreenState extends State<TaskScreen> {
     super.dispose();
   }
 
+  Future<void> _openFilterScreen() async {
+    final result = await Navigator.of(context).push<TaskFilterOptions>(
+      MaterialPageRoute(
+        builder: (_) => FilterTasksScreen(
+          initialOptions: _filterOptions,
+          allTasks: _latestTasks,
+        ),
+      ),
+    );
+    if (result != null && mounted) {
+      setState(() => _filterOptions = result);
+    }
+  }
+
   List<Task> _filterTasks(List<Task> tasks) {
     final now = DateTime.now();
-    return tasks.where((task) {
+    // Apply advanced FilterTasksScreen options first
+    final afterAdvanced = _filterOptions.apply(tasks);
+
+    return afterAdvanced.where((task) {
       // Search filter
       if (_searchQuery.isNotEmpty) {
         final q = _searchQuery.toLowerCase();
@@ -87,21 +107,48 @@ class _TaskScreenState extends State<TaskScreen> {
                   ),
                 ],
               ),
-              Container(
-                height: 40,
-                width: 40,
-                decoration: const BoxDecoration(
-                  color: AppColors.primary,
-                  borderRadius: BorderRadius.all(Radius.circular(10)),
-                ),
-                child: IconButton(
-                  icon: const FaIcon(
-                    FontAwesomeIcons.sliders,
-                    size: 18,
-                    color: Colors.white,
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    height: 40,
+                    width: 40,
+                    decoration: const BoxDecoration(
+                      color: AppColors.primary,
+                      borderRadius: BorderRadius.all(Radius.circular(10)),
+                    ),
+                    child: IconButton(
+                      icon: const FaIcon(
+                        FontAwesomeIcons.sliders,
+                        size: 18,
+                        color: Colors.white,
+                      ),
+                      onPressed: _openFilterScreen,
+                    ),
                   ),
-                  onPressed: () {},
-                ),
+                  if (_filterOptions.activeCount > 0)
+                    Positioned(
+                      right: -4,
+                      top: -4,
+                      child: Container(
+                        width: 18,
+                        height: 18,
+                        decoration: const BoxDecoration(
+                          color: AppColors.error,
+                          shape: BoxShape.circle,
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          '${_filterOptions.activeCount}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ],
           ),
@@ -161,7 +208,8 @@ class _TaskScreenState extends State<TaskScreen> {
                   );
                 }
 
-                final filteredTasks = _filterTasks(snapshot.data ?? []);
+                _latestTasks = snapshot.data ?? [];
+                final filteredTasks = _filterTasks(_latestTasks);
 
                 if (filteredTasks.isEmpty) {
                   return Center(

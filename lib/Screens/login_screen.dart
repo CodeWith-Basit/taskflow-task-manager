@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:taskflow/Screens/signup_screen.dart';
 import 'package:taskflow/theme/app_colors.dart';
 import 'package:taskflow/widgets/bottom_navigation_bar.dart';
+import 'package:taskflow/widgets/welcome_back_dialog.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -39,10 +40,13 @@ class _LoginScreenState extends State<LoginScreen> {
         password: _passwordController.text,
       );
       if (!mounted) return;
-      Navigator.of(context).pushReplacement(
+      setState(() => _isLoading = false);
+      final int targetTab = await WelcomeBackDialog.show(context);
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
         PageRouteBuilder(
           pageBuilder: (context, animation, secondaryAnimation) =>
-              const BottomNavigationBarWidget(),
+              BottomNavigationBarWidget(initialIndex: targetTab),
           transitionsBuilder: (context, animation, secondaryAnimation, child) {
             return FadeTransition(
               opacity: CurvedAnimation(
@@ -54,6 +58,7 @@ class _LoginScreenState extends State<LoginScreen> {
           },
           transitionDuration: const Duration(milliseconds: 350),
         ),
+        (route) => false,
       );
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;

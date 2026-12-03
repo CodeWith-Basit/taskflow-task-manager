@@ -7,6 +7,7 @@ import 'package:taskflow/model/user_model.dart';
 import 'package:taskflow/services/user_service.dart';
 import 'package:taskflow/theme/app_colors.dart';
 import 'package:taskflow/widgets/bottom_navigation_bar.dart';
+import 'package:taskflow/widgets/welcome_back_dialog.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -94,17 +95,18 @@ class _SignupScreenState extends State<SignupScreen> {
             .timeout(const Duration(seconds: 8));
       }
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Account created successfully!'),
-          backgroundColor: AppColors.success,
-          behavior: SnackBarBehavior.floating,
-        ),
+      setState(() => _isLoading = false);
+      final int targetTab = await WelcomeBackDialog.show(
+        context,
+        isNewUser: true,
+        userName: _nameController.text.trim(),
+        userEmail: _emailController.text.trim(),
       );
+      if (!mounted) return;
       Navigator.of(context).pushAndRemoveUntil(
         PageRouteBuilder(
           pageBuilder: (context, animation, secondaryAnimation) =>
-              const BottomNavigationBarWidget(),
+              BottomNavigationBarWidget(initialIndex: targetTab),
           transitionsBuilder: (context, animation, secondaryAnimation, child) {
             return FadeTransition(
               opacity: CurvedAnimation(

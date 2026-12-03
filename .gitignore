@@ -43,3 +43,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Raw screen recordings & Hyperframes temp artifacts
+assets/video/*.mp4
+brag-output/composition/.hyperframes/
