@@ -1,32 +1,63 @@
-# TaskFlow — Smart Task Manager App
+<div align="center">
 
-**TaskFlow** is a modern, clean, and real-time task management mobile application built with **Flutter** and **Firebase**. It helps you organize daily tasks, track completion progress, filter by priority and category, schedule due dates on an interactive calendar, and celebrate every finished task.
+<img src="assets/images/taskflow_logo.jpg" alt="TaskFlow Logo" width="120" style="border-radius: 24px;" />
+
+# TaskFlow — Smart Task Manager
+
+**Organize your day, effortlessly.**
+
+A modern, real-time task management mobile app built with **Flutter** & **Firebase**, featuring Cloud Firestore sync, smart multi-filtering, calendar date highlights, and instant completion celebrations.
+
+[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://flutter.dev/)
+[![Dart](https://img.shields.io/badge/Dart-3.12-0175C2?style=for-the-badge&logo=dart&logoColor=white)](https://dart.dev/)
+[![Firebase](https://img.shields.io/badge/Firebase-Auth%20%26%20Firestore-FFCA28?style=for-the-badge&logo=firebase&logoColor=black)](https://firebase.google.com/)
+
+</div>
 
 ---
 
-## 🎬 Product Showcase Video
+## 🎬 Product Showcase (Auto-Looping Preview)
 
-[![TaskFlow Product Showcase](brag-output/brag.jpg)](https://github.com/CodeWith-Basit/taskflow-task-manager/blob/main/brag-output/brag.mp4)
+<div align="center">
 
-> Click the preview above or open [`brag-output/brag.mp4`](brag-output/brag.mp4) to watch the full 20-second TaskFlow launch showcase video.
+[![TaskFlow Product Showcase](brag-output/brag-preview.gif)](https://github.com/CodeWith-Basit/taskflow-task-manager/blob/main/brag-output/brag.mp4)
+
+*Click the looping preview above to watch the full **1080p HD** showcase with audio ([`brag-output/brag.mp4`](brag-output/brag.mp4)).*
+
+</div>
 
 ---
 
-## 📱 App Screens
+## 📸 App Screenshots
 
-| Screen | File | Description |
+<div align="center">
+  <table>
+    <tr>
+      <td align="center"><img src="docs/screenshots/screen-1.png" width="190" alt="TaskFlow Screen 1" /></td>
+      <td align="center"><img src="docs/screenshots/screen-2.png" width="190" alt="TaskFlow Screen 2" /></td>
+      <td align="center"><img src="docs/screenshots/screen-3.png" width="190" alt="TaskFlow Screen 3" /></td>
+      <td align="center"><img src="docs/screenshots/screen-4.png" width="190" alt="TaskFlow Screen 4" /></td>
+    </tr>
+  </table>
+</div>
+
+---
+
+## 📱 All Screens Overview
+
+| Screen | File | Highlights |
 | :--- | :--- | :--- |
-| **Animated Splash Screen** | `lib/Screens/splash_screen.dart` | Branded logo reveal with smooth fade, scale, glow pulse, and auto-auth routing |
+| **Animated Splash** | `lib/Screens/splash_screen.dart` | Branded logo reveal with fade, scale, glow pulse, and auto-auth routing |
 | **Onboarding** | `lib/Screens/onboarding_screen.dart` | Clean introductory flow for first-time users |
-| **Sign In & Sign Up** | `lib/Screens/login_screen.dart`, `signup_screen.dart` | Firebase Auth email/password login & registration with Welcome Back popup (5s auto-timer) |
-| **Home Dashboard** | `lib/Screens/home_screen.dart` | Dynamic greeting, live Daily Progress Card, task summary counters, today's tasks, and first-time Empty State |
-| **My Tasks & Search** | `lib/Screens/task_Screen.dart` | Real-time Firestore task list, instant search, quick category tabs, interactive checkboxes, and Lottie confetti celebration |
-| **Filter Tasks** | `lib/Screens/filter_tasks_screen.dart` | Multi-filter screen by Status, Priority, Category, Due Date, and Sort Order with live matching count |
-| **Add Task** | `lib/Screens/add_task_Screen.dart` | Create tasks with title, description, Due Date/Time pickers, Priority Level, Category, and *"Added to Your Flow 🚀"* confirmation dialog |
-| **Task Details** | `lib/Screens/task_detail_screen.dart` | Full task overview, metadata grid, one-tap completion with celebration overlay, and inline delete confirmation |
-| **Edit Task** | `lib/Screens/edit_task_screen.dart` | Update task title, notes, schedule, priority, and category in Firestore with *"Changes Saved!"* confirmation popup |
-| **Calendar** | `lib/Screens/calender_Screen.dart` | Monthly `table_calendar` with purple dot indicators on scheduled task dates and daily task view |
-| **Profile & Settings** | `lib/Screens/profile_screen.dart` | User profile header, productivity stats, preferences, and custom Cloud Active logout confirmation popup |
+| **Sign In & Sign Up** | `lib/Screens/login_screen.dart`, `signup_screen.dart` | Firebase Auth login & registration with Welcome Back popup (5s auto-timer) |
+| **Home Dashboard** | `lib/Screens/home_screen.dart` | Dynamic greeting, live Daily Progress Card, task summary counters, and first-time Empty State |
+| **My Tasks & Search** | `lib/Screens/task_Screen.dart` | Real-time Firestore task list, instant search, category chips, checkboxes, and confetti celebration |
+| **Filter Tasks** | `lib/Screens/filter_tasks_screen.dart` | Multi-filter by Status, Priority, Category, Due Date, and Sort Order with live matching count |
+| **Add Task** | `lib/Screens/add_task_Screen.dart` | Create tasks with Due Date/Time pickers, Priority Level, Category, and *"Added to Your Flow 🚀"* dialog |
+| **Task Details** | `lib/Screens/task_detail_screen.dart` | Full task overview, metadata grid, one-tap completion with celebration overlay, and delete confirmation |
+| **Edit Task** | `lib/Screens/edit_task_screen.dart` | Update task title, notes, schedule, priority, and category in Firestore with *"Changes Saved!"* popup |
+| **Calendar** | `lib/Screens/calender_Screen.dart` | Monthly `table_calendar` with purple dot indicators on scheduled task dates |
+| **Profile & Settings** | `lib/Screens/profile_screen.dart` | User profile header, productivity stats, preferences, and Cloud Active logout confirmation popup |
 
 ---
 
@@ -39,35 +70,28 @@
 
 ---
 
-## 🛠️ Tech Stack & Packages
-
-- **Framework:** [Flutter](https://flutter.dev/) (Dart `^3.12.2`)
-- **Backend:** [`firebase_core`](https://pub.dev/packages/firebase_core), [`firebase_auth`](https://pub.dev/packages/firebase_auth), [`cloud_firestore`](https://pub.dev/packages/cloud_firestore)
-- **UI & Animations:** [`google_fonts`](https://pub.dev/packages/google_fonts) (`Inter`), [`font_awesome_flutter`](https://pub.dev/packages/font_awesome_flutter), [`lottie`](https://pub.dev/packages/lottie)
-- **Calendar & Formatting:** [`table_calendar`](https://pub.dev/packages/table_calendar), [`intl`](https://pub.dev/packages/intl)
-
----
-
 ## 🚀 Getting Started
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/CodeWith-Basit/taskflow-task-manager.git
-   cd taskflow-task-manager
-   ```
+```bash
+# 1. Clone the repository
+git clone https://github.com/CodeWith-Basit/taskflow-task-manager.git
+cd taskflow-task-manager
 
-2. **Install dependencies:**
-   ```bash
-   flutter pub get
-   ```
+# 2. Install dependencies
+flutter pub get
 
-3. **Run the app:**
-   ```bash
-   flutter run
-   ```
+# 3. Run the app
+flutter run
+```
 
 ---
 
 ## 👨‍💻 Author
 
-**Abdul Basit** ([@CodeWith-Basit](https://github.com/CodeWith-Basit))
+<div align="center">
+
+**Built with ❤️ by Abdul Basit**
+
+[![GitHub](https://img.shields.io/badge/GitHub-CodeWith--Basit-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/CodeWith-Basit)
+
+</div>
